@@ -1,7 +1,7 @@
 // Holdings: what the user owns, from any source. Every source produces Holding[],
 // and the forecast/hedge engine never cares where they came from.
 
-export type HoldingSource = "manual" | "gemini" | "solana" | "evm" | "bitcoin";
+export type HoldingSource = "manual" | "gemini" | "solana" | "evm" | "bitcoin" | "nano";
 
 export interface Holding {
   asset: string; // canonical ticker that Gemini lists markets for: BTC, ETH, SOL, XRP, ZEC, HYPE
@@ -11,8 +11,8 @@ export interface Holding {
   detail?: string;
 }
 
-/** Assets Gemini currently lists daily price markets for. */
-export const HEDGEABLE_ASSETS = ["BTC", "ETH", "SOL", "XRP", "ZEC", "HYPE"] as const;
+/** Assets the crypto flow hedges (Gemini lists daily price markets for most of them). */
+export const HEDGEABLE_ASSETS = ["BTC", "ETH", "SOL", "XRP", "ZEC", "HYPE", "XNO"] as const;
 export type HedgeableAsset = (typeof HEDGEABLE_ASSETS)[number];
 
 export const isHedgeable = (a: string): a is HedgeableAsset =>

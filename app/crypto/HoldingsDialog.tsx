@@ -12,6 +12,7 @@ const READS: Record<WalletNetwork, string> = {
   solana: "SOL, plus BTC and ETH tokens held on Solana",
   evm: "ETH, WETH, staked ETH, WBTC and cbBTC on Ethereum and Base",
   bitcoin: "the BTC at this address",
+  nano: "the XNO at this address",
 };
 
 declare global {
@@ -26,6 +27,7 @@ const SOURCE_LABEL: Record<Holding["source"], string> = {
   solana: "Solana wallet",
   evm: "Ethereum wallet",
   bitcoin: "Bitcoin address",
+  nano: "Nano address",
   gemini: "Gemini",
   manual: "Entered by you",
 };
@@ -34,7 +36,7 @@ const METHODS: { id: Method; title: string; body: string; icon: React.ReactNode 
   {
     id: "wallet",
     title: "Connect wallet",
-    body: "Solana, Ethereum or Bitcoin. Nothing to sign.",
+    body: "Solana, Ethereum, Bitcoin or Nano. Nothing to sign.",
     icon: (
       <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
         <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3" />
@@ -124,7 +126,7 @@ export function HoldingsDialog({
 
   async function readWallet(addr: string, known?: WalletNetwork) {
     const net = known ?? detectNetwork(addr);
-    if (!net) return setMessage({ kind: "error", text: "We couldn't tell which network that is. Paste a Solana, Ethereum (0x…) or Bitcoin (bc1…, 1…, 3…) address." });
+    if (!net) return setMessage({ kind: "error", text: "We couldn't tell which network that is. Paste a Solana, Ethereum (0x…), Bitcoin (bc1…, 1…, 3…) or Nano (nano_…) address." });
     setBusy(true);
     setMessage(null);
     try {
@@ -347,7 +349,7 @@ export function HoldingsDialog({
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && address.trim() && readWallet(address.trim())}
-                    placeholder="Solana, Ethereum or Bitcoin address"
+                    placeholder="Solana, Ethereum, Bitcoin or Nano address"
                     aria-label="Wallet address"
                     aria-describedby="wallet-network"
                     className="min-w-0 flex-1 rounded-xl border border-border bg-surface px-3.5 py-2.5 font-mono text-sm outline-none focus:border-accent"
@@ -366,9 +368,9 @@ export function HoldingsDialog({
                       <b className="font-semibold text-text-2">{NETWORK_LABEL[pasted]} address</b> · we&apos;ll read {READS[pasted]}.
                     </>
                   ) : address.trim() ? (
-                    "That doesn't look like a Solana, Ethereum or Bitcoin address yet."
+                    "That doesn't look like a Solana, Ethereum, Bitcoin or Nano address yet."
                   ) : (
-                    "We read Solana, Ethereum (and Base) and Bitcoin wallets. Read-only: we never ask for keys or signatures."
+                    "We read Solana, Ethereum (and Base), Bitcoin and Nano wallets. Read-only: we never ask for keys or signatures."
                   )}
                 </p>
               </div>

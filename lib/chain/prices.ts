@@ -4,6 +4,9 @@
 import { getMids } from "./hyperliquid";
 
 const GEMINI_TICKER = "https://api.gemini.com/v1/pubticker";
+const COINGECKO_URL = "https://api.coingecko.com/api/v3/simple/price";
+/** Ticker -> CoinGecko coin id, for coins the two venues above don't quote. */
+const COINGECKO_IDS: Record<string, string> = { XNO: "nano" };
 
 async function geminiSpot(asset: string): Promise<number | null> {
   try {
@@ -36,6 +39,23 @@ export async function getSpots(assets: string[]): Promise<Record<string, number>
       for (const a of missing) if (mids[a]) out[a] = mids[a];
     } catch {
       // both sources down for these coins; callers handle a missing price
+    }
+  }
+  // Coins Gemini and Hyperliquid don't quote (Nano is one) come from CoinGecko.
+  const unpriced = wanted.filter((a) => !(a in out) && COINGECKO_IDS[a]);
+  if (unpriced.length) {
+    try {
+      const ids = [...new Set(unpriced.map((a) => COINGECKO_IDS[a]))].join(",");
+      const res = await fetch(`${COINGECKO_URL}?ids=${ids}&vs_currencies=usd`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+      if (res.ok) {
+        const body = (await res.json()) as Record<string, { usd?: number }>;
+        for (const a of unpriced) {
+          const px = body[COINGECKO_IDS[a]]?.usd;
+          if (px && px > 0) out[a] = px;
+        }
+      }
+    } catch {
+      // CoinGecko unreachable; callers handle a missing price
     }
   }
   return out;

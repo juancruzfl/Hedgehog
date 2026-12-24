@@ -103,7 +103,7 @@ Everything runs on **Solana devnet** by default (it's reset from time to time). 
 
 ## How it uses Solana for crypto
 
-The crypto flow reads a wallet **read-only** over Solana JSON-RPC (`getBalance`, `getTokenAccountsByOwner`): native SOL plus SPL tokens that track hedgeable assets (cbBTC, Wormhole WBTC/WETH, mSOL, JitoSOL). Paste an address or connect Phantom just to share the public key. Nothing is signed.
+The crypto flow reads a wallet **read-only** over Solana JSON-RPC (`getBalance`, `getTokenAccountsByOwner`): native SOL plus SPL tokens that track hedgeable assets (cbBTC, Wormhole WBTC/WETH, mSOL, JitoSOL). Paste an address or connect Phantom just to share the public key. Nothing is signed. Ethereum, Base and Bitcoin addresses, and Nano (XNO) addresses over a Nano node's `account_balance` RPC, are read the same way.
 
 ## Architecture
 

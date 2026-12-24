@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isBitcoinAddress, satsHeld } from "./bitcoin";
 import { detectNetwork } from "./detect";
 import { balanceOfData, fromUnits, isEvmAddress, mergeByAsset } from "./evm";
+import { isNanoAddress, rawToXno, xnoHeld } from "./nano";
 
 describe("detectNetwork", () => {
   it.each([
@@ -10,6 +11,8 @@ describe("detectNetwork", () => {
     ["1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", "bitcoin"], // legacy; also valid base58, must not read as Solana
     ["3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy", "bitcoin"],
     ["9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM", "solana"],
+    ["nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3", "nano"],
+    ["xrb_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3", "nano"],
     ["  0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045  ", "evm"],
     ["hello", null],
     ["0x1234", null],
@@ -39,6 +42,28 @@ describe("bitcoin helpers", () => {
   });
   it("counts confirmed and pending funds", () => {
     expect(satsHeld({ chain_stats: { funded_txo_sum: 300, spent_txo_sum: 100 }, mempool_stats: { funded_txo_sum: 50, spent_txo_sum: 0 } })).toBe(250);
+  });
+});
+
+describe("nano helpers", () => {
+  const genesis = "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3";
+  it("validates addresses and their checksum", () => {
+    expect(isNanoAddress(genesis)).toBe(true);
+    expect(isNanoAddress(genesis.replace("nano_", "xrb_"))).toBe(true); // same account, legacy prefix
+    expect(isNanoAddress(genesis.slice(0, -1) + "4")).toBe(false); // last character changed
+    expect(isNanoAddress("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045")).toBe(false);
+  });
+  it("converts raw to XNO without losing the integer part", () => {
+    expect(rawToXno("1000000000000000000000000000000")).toBe(1); // 10^30 raw = 1 XNO
+    expect(rawToXno("1500000000000000000000000000000")).toBe(1.5);
+    expect(rawToXno("1")).toBe(1e-30);
+    expect(rawToXno("123456789000000000000000000000000000")).toBe(123456.789);
+    expect(rawToXno("0")).toBe(0);
+  });
+  it("counts the balance plus receivable", () => {
+    expect(xnoHeld({ balance: "2000000000000000000000000000000", receivable: "500000000000000000000000000000" })).toBe(2.5);
+    expect(xnoHeld({ balance: "1000000000000000000000000000000", pending: "1000000000000000000000000000000" })).toBe(2);
+    expect(xnoHeld({ balance: "0", receivable: "0" })).toBe(0);
   });
 });
 
